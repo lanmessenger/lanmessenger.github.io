@@ -3,7 +3,8 @@
    AppMainWindow.astro (as the Contact type) — edit names, statuses
    and avatars here, not in the components. */
 
-const U = "images/lmc-ui";
+const A = "images/lmc-ui";
+const F = "images/lmc-fluent";
 
 export interface Contact {
   name: string;
@@ -12,12 +13,12 @@ export interface Contact {
 }
 
 export const CONTACTS: Contact[] = [
-  { name: "Bob", avatar: `${U}/avatar-10.png` },
-  { name: "James Smith", avatar: `${U}/avatar-8.png` },
-  { name: "Maria Garcia", avatar: `${U}/avatar-1.png` },
-  { name: "Robert Johnson", avatar: `${U}/avatar-2.png` },
-  { name: "Linda Brown", avatar: `${U}/avatar-6.png` },
-  { name: "Michael Davis", statusIcon: `${U}/away.png`, avatar: `${U}/avatar-3.png` },
-  { name: "Sarah Miller", statusIcon: `${U}/busy.png`, avatar: `${U}/avatar-7.png` },
-  { name: "David Wilson", statusIcon: `${U}/offline.png`, avatar: `${U}/avatar-9.png` },
+  { name: "Bob", avatar: `${A}/avatar-10.png` },
+  { name: "James Smith", avatar: `${A}/avatar-8.png` },
+  { name: "Maria Garcia", avatar: `${A}/avatar-1.png` },
+  { name: "Robert Johnson", avatar: `${A}/avatar-2.png` },
+  { name: "Linda Brown", avatar: `${A}/avatar-6.png` },
+  { name: "Michael Davis", statusIcon: `${F}/status.away.svg`, avatar: `${A}/avatar-3.png` },
+  { name: "Sarah Miller", statusIcon: `${F}/status.busy.svg`, avatar: `${A}/avatar-7.png` },
+  { name: "David Wilson", statusIcon: `${F}/status.offline.svg`, avatar: `${A}/avatar-9.png` },
 ];

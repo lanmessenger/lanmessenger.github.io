@@ -12,7 +12,8 @@ export interface Props {
   myStatusIcon: string;
   groups: Group[];
 }
-const U = "images/lmc-ui";
+const F = "images/lmc-fluent";
+const A = "images/lmc-ui";
 const {
   userName,
   userStatus,
@@ -21,40 +22,48 @@ const {
   myStatusIcon,
   groups,
 } = Astro.props;
+// Running visual row index across groups+headers: Qt alternates by row
+// number (headers included, painted Base), so the counter lives here.
+let row = 0;
 ---
 
 <div class="mw" role="img" aria-label={`LAN Messenger main window: ${userName}, ${userStatus}`}>
   <div class="m-menubar" aria-hidden="true"><span>Messenger</span><span>Tools</span><span>Help</span></div>
   <div class="m-header">
-    <span class="m-status"><img src={myStatusIcon} alt="" width="16" height="16" /><i class="m-arrow"></i></span>
+    <span class="m-status"><img src={myStatusIcon} alt="" width="24" height="24" /><i class="m-arrow"></i></span>
     <div class="m-id">
       <div class="m-namerow"><b>{userName}</b><span class="m-mystatus">{userStatus}</span></div>
       <div class="m-note"><span>{note}</span></div>
     </div>
     <img class="m-avatar" src={myAvatar} alt="" width="32" height="32" />
   </div>
-  <div class="m-divider" aria-hidden="true"></div>
   <div class="m-toolbar" aria-hidden="true">
-    <span class="m-btn is-disabled"><img src={`${U}/chat.png`} alt="" width="24" height="16" /></span>
-    <span class="m-btn is-disabled"><img src={`${U}/file.png`} alt="" width="16" height="16" /></span>
-    <span class="m-sep"></span>
-    <span class="m-btn"><img src={`${U}/broadcastmsg.png`} alt="" width="16" height="16" /></span>
-    <span class="m-sep"></span>
-    <span class="m-btn"><img src={`${U}/newchatroom.png`} alt="" width="24" height="16" /></span>
-    <span class="m-btn"><img src={`${U}/chatroom.png`} alt="" width="16" height="16" /></span>
+    <span class="m-btn is-disabled"><img src={`${F}/action.chat.svg`} alt="" width="20" height="20" /></span>
+    <span class="m-btn is-disabled"><img src={`${F}/action.file.svg`} alt="" width="20" height="20" /></span>
+    <span class="m-spacer"></span>
+    <span class="m-btn"><img src={`${F}/action.broadcast.svg`} alt="" width="20" height="20" /></span>
+    <span class="m-spacer"></span>
+    <span class="m-btn"><img src={`${F}/action.newchatroom.svg`} alt="" width="20" height="20" /></span>
+    <span class="m-btn"><img src={`${F}/action.chatroom.svg`} alt="" width="20" height="20" /></span>
   </div>
-  {groups.map((g) => (
+  {groups.map((g) => {
+    row++; // group header consumes row 0, painted Base (Alternate off)
+    return (
     <>
       <div class="m-group" aria-hidden="true"><i class="m-tri"></i><span>{g.name}</span></div>
-      {g.contacts.map((c) => (
-        <div class="m-user">
-          <img class="m-ustatus" src={c.statusIcon ?? `${U}/online.png`} alt="" width="16" height="16" />
+      {g.contacts.map((c) => {
+        const alt = row++ % 2 === 1;
+        return (
+        <div class={alt ? "m-user is-alt" : "m-user"}>
+          <img class="m-ustatus" src={c.statusIcon ?? `${F}/status.online.svg`} alt="" width="16" height="16" />
           <span>{c.name}</span>
-          <img class="m-uavatar" src={c.avatar ?? `${U}/avatar-cat.png`} alt="" width="32" height="32" />
+          <img class="m-uavatar" src={c.avatar ?? `${A}/avatar-cat.png`} alt="" width="32" height="32" />
         </div>
-      ))}
+        );
+      })}
     </>
-  ))}
+    );
+  })}
   <div class="m-empty" aria-hidden="true"></div>
 </div>
 
@@ -74,7 +83,7 @@ const {
     flex-direction: column;
     background: #fff;
     color: #000;
-    font-family: "Segoe UI", Tahoma, Verdana, sans-serif;
+    font-family: "Segoe UI Variable", "Segoe UI", Tahoma, Verdana, sans-serif;
     font-size: 12px;
     line-height: 1;
     text-align: left;
@@ -97,9 +106,10 @@ const {
     white-space: nowrap;
   }
 
-  /* Header: y21-61, h41, bg #F0F0F0 */
+  /* Header: h40. Plain QWidget => palette Window (#f0f0f0 light),
+     measured on robot shots; menubar above stays white. */
   .m-header {
-    height: 41px;
+    height: 40px;
     display: flex;
     align-items: stretch;
     background: #f0f0f0;
@@ -110,14 +120,14 @@ const {
     display: flex;
     align-items: flex-start;
     justify-content: center;
-    gap: 5px;
-    padding-top: 6px; /* icon+arrow centered on the name row */
+    gap: 2px;
+    padding-top: 3px; /* 24px status icon (≈ toolbar default), arrow hugs its bottom-right */
   }
-  .m-status img { width: 16px; height: 16px; }
+  .m-status img { width: 24px; height: 24px; }
   .m-arrow {
     width: 0;
     height: 0;
-    margin-top: 6px;
+    margin-top: 24px;
     border-left: 3px solid transparent;
     border-right: 3px solid transparent;
     border-top: 4px solid #222;
@@ -153,49 +163,48 @@ const {
     margin: 4px 6px 0 5px;
   }
 
-  /* Divider: y62-63, h2 */
-  .m-divider { height: 2px; background: #0078d7; }
-
-  /* Toolbar: y64-94, h31, bg #F0F0F0 */
+  /* Toolbar: native QToolBar fill (Button face, #f0f0f0 light —
+     measured on robot shots), flat buttons justified by two
+     expanding spacers (Chat|File ... Broadcast ... NewRoom|PublicChat),
+     like lmcMainWindow::createToolBar */
   .m-toolbar {
-    height: 31px;
+    height: 30px;
     display: flex;
     align-items: center;
     background: #f0f0f0;
-    padding: 0 0 0 3px;
+    padding: 0 4px;
+    gap: 2px;
   }
   .m-btn {
     flex: none;
-    width: 44px;
+    width: 40px;
     height: 24px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #e1e1e1;
-    border: 1px solid #adadad;
-    box-shadow: inset 0 1px 0 #f5f5f5;
+    background: transparent;
+    border: 1px solid transparent;
   }
-  .m-btn + .m-btn { margin-left: 3px; }
-  .m-sep {
-    flex: none;
-    width: 1px;
-    height: 20px;
-    background: #9e9e9e;
-    margin: 0 5px 0 6px;
+  .m-spacer {
+    flex: 1 1 auto;
+    min-width: 2px;
   }
   .m-btn.is-disabled img { opacity: 0.45; filter: grayscale(1); }
 
-  /* Group: dark edge y95 + blue bar y96-114 (h19) */
+  /* Group header: neutral section header from style (no blue fill) —
+     bold WindowText with a bottom separator in Mid, like
+     lmcUserTreeWidgetDelegate::paint for "Group".
+     Mid is a style color; #e0e0e0 is the Win11-light approximation. */
   .m-group {
-    height: 19px;
+    min-height: 19px;
     display: flex;
     align-items: center;
     gap: 5px;
-    padding: 0 6px;
-    background: #0078d7;
-    border-top: 1px solid #005ca5;
+    padding: 2px 6px;
+    background: #fff;
+    border-bottom: 1px solid #e0e0e0;
     box-sizing: border-box;
-    color: #fff;
+    color: #000;
     font-size: 13px;
     font-weight: 700;
     white-space: nowrap;
@@ -205,22 +214,26 @@ const {
     height: 0;
     border-left: 5px solid transparent;
     border-right: 5px solid transparent;
-    border-top: 6px solid #fff;
+    border-top: 6px solid #242424;
   }
 
-  /* User row: h36 */
   /* User row: h36. Real client (usertreewidget delegate, padding=2):
      status icon, avatar and name pinned to top (+2px); note pinned
-     to bottom (-2px). Name is AlignTop even without a note. */
+     to bottom (-2px). Name is AlignTop even without a note.
+     Colors are palette roles, not hardcoded: name = WindowText,
+     note = PlaceholderText (#767676 on Win11 light), background = Window. */
   .m-user {
     height: 36px;
     display: flex;
     align-items: flex-start;
     background: #fff;
   }
+  /* AlternateBase from the style (setAlternatingRowColors): #f5f5f5 is the
+     Win-light approximation, style color, not a brand color. */
+  .m-user.is-alt { background: #f5f5f5; }
   .m-user img.m-ustatus { width: 16px; height: 16px; margin: 2px 0 0 8px; }
   /* Name pinned to top like the status icon (delegate: AlignTop, padding=2) */
-  .m-user span { margin: 2px 0 0 4px; font-size: 12px; white-space: nowrap; }
+  .m-user span { margin: 2px 0 0 4px; font-size: 12px; color: #000; white-space: nowrap; }
   .m-user img.m-uavatar {
     width: 32px;
     height: 32px;
