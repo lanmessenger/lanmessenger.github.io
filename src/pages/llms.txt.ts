@@ -10,6 +10,7 @@ const DOCS_ORDER = [
   "install-windows",
   "install-macos",
   "install-linux",
+  "install-flatpak",
   "build",
   "build-prerequisites",
   "build-linux",

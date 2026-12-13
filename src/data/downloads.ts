@@ -249,6 +249,12 @@ export function buildReleaseView(info: ReleaseInfo): ReleaseView {
           sub: "Arch Linux, Manjaro",
           size: zstSize,
         },
+        {
+          href: "/docs/install-flatpak",
+          title: "Flatpak (Flathub)",
+          sub: "Universal Linux",
+          size: "Flathub",
+        },
       ],
       macAlternatives: [
         {
